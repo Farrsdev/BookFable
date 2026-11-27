@@ -32,21 +32,25 @@
             {{-- Admin Main Content Area --}}
             <div class="flex-grow-1 d-flex flex-column min-vh-100 overflow-x-hidden" style="min-width: 0;">
                 {{-- Topbar Mini Admin untuk Mobile / Quick Info --}}
-                <header class="navbar navbar-expand bg-white border-bottom py-2 px-3 px-lg-4 no-print sticky-top shadow-xs">
+                <header class="navbar navbar-expand admin-topbar py-2 px-3 px-lg-4 no-print sticky-top">
                     <div class="container-fluid p-0 d-flex align-items-center justify-content-between">
                         <div class="d-flex align-items-center gap-2">
-                            <button class="btn btn-light btn-sm d-lg-none border shadow-none" type="button" id="sidebarToggle" aria-label="Buka menu navigasi">
+                            <button class="btn btn-soft-secondary btn-sm d-lg-none" type="button" id="sidebarToggle" aria-label="Buka menu navigasi">
                                 <i class="bi bi-list fs-5" aria-hidden="true"></i>
                             </button>
-                            <span class="fw-semibold text-slate-800 d-none d-sm-inline">
+                            <span class="drawer-brass-plate d-none d-md-inline-block">RUANG KERJA PENGELOLA</span>
+                            <span class="fw-bold text-slate-900 d-none d-sm-inline ms-1">
                                 @yield('title', 'Admin Panel')
                             </span>
                         </div>
 
                         <div class="d-flex align-items-center gap-2">
-                            <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 py-2 px-3 d-none d-sm-inline-flex align-items-center">
-                                <i class="bi bi-journal-bookmark-fill me-1" aria-hidden="true"></i> Kepala Pustaka / Admin
-                            </span>
+                            <a href="{{ route('books.index') }}" class="btn btn-soft-secondary btn-sm">
+                                <i class="bi bi-journal-richtext" aria-hidden="true"></i> <span class="d-none d-md-inline">Lihat Rak</span>
+                            </a>
+                            <a href="{{ route('transactions.index') }}" class="btn btn-soft-primary btn-sm">
+                                <i class="bi bi-receipt-cutoff" aria-hidden="true"></i> <span class="d-none d-md-inline">Meja Kasir</span>
+                            </a>
                         </div>
                     </div>
                 </header>

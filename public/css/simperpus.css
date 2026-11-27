@@ -3,46 +3,46 @@
     --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: 'JetBrains Mono', monospace;
 
-    /* Literary Bookshop Palette (WCAG AA Verified) */
-    --paper-bg: #F7F2E9;
-    --paper-warm: #EFE7DA;
-    --paper-card: #FCF9F4;
-    --shelf-border: #D8CBB8;
-    --shelf-wood: #4A3525;
-    --shelf-plank: #6E4F37;
-    --shelf-ledge: #3A2618;
+    /* Literary Bookshop Palette (Minimalist Warm Brown, WCAG AA Verified) */
+    --paper-bg: #FAF8F5;
+    --paper-warm: #F3EFEA;
+    --paper-card: #FFFFFF;
+    --shelf-border: #E6DFD5;
+    --shelf-wood: #5C3D2E;
+    --shelf-plank: #7A5843;
+    --shelf-ledge: #3E2A1F;
     --ink-900: #1E1915;
     --ink-700: #3D332B;
-    --ink-600: #5C4D42;
+    --ink-600: #66584D;
 
-    /* Deliberate Accent: Clothbound Terracotta & Library Green */
-    --brand-600: #8C2D19;
-    --brand-700: #702212;
-    --brand-soft: #F9EBE8;
-    --brand-border: #E5C2B9;
+    /* Deliberate Accent: Minimalist Warm Espresso Brown & Muted Sage */
+    --brand-600: #5C3D2E;
+    --brand-700: #462D21;
+    --brand-soft: #F3ECE7;
+    --brand-border: #DFD2C8;
 
-    --library-green: #1E4D3B;
-    --library-green-soft: #E8F2EE;
-    --crimson-danger: #9E2A2B;
-    --crimson-soft: #FBECEC;
+    --library-green: #2D5A44;
+    --library-green-soft: #ECF3EF;
+    --crimson-danger: #8E3B3B;
+    --crimson-soft: #F9EFEF;
 
     /* Legacy compatibility mappings */
-    --slate-50: #EFE7DA;
-    --slate-100: #E6DCCA;
-    --slate-200: #D8CBB8;
-    --slate-300: #C2B29B;
-    --slate-500: #5C4D42;
+    --slate-50: #F6F3EE;
+    --slate-100: #EFEAE2;
+    --slate-200: #E5DEC9;
+    --slate-300: #CFC5B7;
+    --slate-500: #6E5D4F;
     --slate-600: #5C4D42;
     --slate-700: #3D332B;
     --slate-900: #1E1915;
 
-    --bs-primary: #8C2D19;
-    --bs-primary-rgb: 140, 45, 25;
-    --bs-success: #1E4D3B;
-    --bs-success-rgb: 30, 77, 59;
-    --bs-danger: #9E2A2B;
-    --bs-danger-rgb: 158, 42, 43;
-    --bs-body-bg: #F7F2E9;
+    --bs-primary: #5C3D2E;
+    --bs-primary-rgb: 92, 61, 46;
+    --bs-success: #2D5A44;
+    --bs-success-rgb: 45, 90, 68;
+    --bs-danger: #8E3B3B;
+    --bs-danger-rgb: 142, 59, 59;
+    --bs-body-bg: #FAF8F5;
     --bs-body-color: #1E1915;
 }
 
@@ -259,12 +259,11 @@ h5, h6, .fw-bold {
     background-color: var(--brand-600);
     border-color: var(--brand-700);
     color: #FFFFFF;
-    box-shadow: 0 2px 0 #591A0D;
 }
 
 .btn-primary:hover, .btn-primary:focus {
     background-color: var(--brand-700);
-    border-color: #4A1409;
+    border-color: #332017;
     color: #FFFFFF;
 }
 
@@ -272,7 +271,6 @@ h5, h6, .fw-bold {
     background: var(--shelf-ledge);
     border-color: var(--ink-900);
     color: #FFFDF9;
-    box-shadow: 0 2px 0 var(--ink-900);
 }
 
 .btn-dark:hover {
@@ -283,9 +281,8 @@ h5, h6, .fw-bold {
 
 .btn-success {
     background-color: var(--library-green);
-    border-color: #15382B;
+    border-color: #214533;
     color: #FFFFFF;
-    box-shadow: 0 2px 0 #0F291F;
 }
 
 .btn-success:hover {
@@ -384,13 +381,13 @@ h5, h6, .fw-bold {
 
 .card {
     background-color: var(--paper-card);
-    border: 1.5px solid var(--shelf-border) !important;
+    border: 1px solid var(--shelf-border) !important;
     border-radius: 10px !important;
-    box-shadow: 0 4px 0 rgba(74, 53, 37, 0.08), 0 4px 12px rgba(30, 25, 21, 0.04) !important;
+    box-shadow: 0 1px 3px rgba(30, 25, 21, 0.03) !important;
 }
 
 .card-header, .card-footer {
-    background-color: var(--paper-warm) !important;
+    background-color: var(--paper-card) !important;
     border-color: var(--shelf-border) !important;
 }
 
@@ -429,47 +426,43 @@ h5, h6, .fw-bold {
    3. 3D HARDCOVER BOOK WITH PAGE EDGES & BOOKMARK RIBBON
    ========================================================= */
 
-/* Top Storefront Signboard */
+/* Top Storefront Signboard (Minimalist Warm Brown) */
 .bookshop-signboard {
     background: var(--paper-card);
-    border: 2px solid var(--shelf-wood);
-    border-radius: 12px;
-    box-shadow:
-        inset 0 0 0 4px var(--paper-warm),
-        inset 0 0 0 5px var(--shelf-border),
-        0 8px 20px rgba(58, 38, 24, 0.08);
+    border: 1px solid var(--shelf-border);
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(30, 25, 21, 0.03);
     position: relative;
 }
 
 /* Library Card-Catalog Index Drawer (Sidebar Filter) */
 .catalog-drawer {
     background: var(--paper-card);
-    border: 1.5px solid var(--shelf-border);
-    border-top: 5px solid var(--shelf-ledge);
+    border: 1px solid var(--shelf-border);
     border-radius: 10px;
-    box-shadow: 0 6px 16px rgba(58, 38, 24, 0.06);
+    box-shadow: 0 1px 3px rgba(30, 25, 21, 0.03);
     overflow: hidden;
 }
 
 .catalog-drawer-header {
     background: var(--paper-warm);
     padding: 0.85rem 1rem;
-    border-bottom: 1.5px solid var(--shelf-border);
+    border-bottom: 1px solid var(--shelf-border);
     display: flex;
     align-items: center;
     justify-content: space-between;
 }
 
 .drawer-brass-plate {
-    background: linear-gradient(180deg, #E6D5B8 0%, #CBB389 100%);
-    border: 1px solid #9A8155;
-    color: #2B1D0E;
+    background: var(--paper-warm);
+    border: 1px solid var(--shelf-border);
+    color: var(--brand-600);
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     font-weight: 700;
+    letter-spacing: 0.04em;
     padding: 0.18rem 0.55rem;
-    border-radius: 4px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    border-radius: 5px;
 }
 
 .aisle-link {
@@ -762,15 +755,15 @@ h5, h6, .fw-bold {
     box-shadow: inset 0 0 0 6px #2C2623, inset 0 0 0 7px rgba(245, 239, 230, 0.28);
 }
 
-/* Price Tag Sticker (Like an indie bookshop paper price label) */
+/* Price Tag (Minimalist Warm Brown Pill) */
 .book-price-tag {
-    background: #F6EAD4;
-    color: var(--brand-600);
-    border: 1px dashed #B89F7D;
+    background: var(--paper-warm);
+    color: var(--ink-900);
+    border: 1px solid var(--shelf-border);
     padding: 0.18rem 0.55rem;
-    border-radius: 4px;
-    font-weight: 800;
-    font-size: 0.88rem;
+    border-radius: 5px;
+    font-weight: 700;
+    font-size: 0.85rem;
     font-family: var(--font-mono);
 }
 
@@ -827,13 +820,13 @@ h5, h6, .fw-bold {
     gap: 0.25rem;
 }
 
-/* Ex-Libris Bookplate Stamp Card */
+/* Ex-Libris Card (Minimalist Clean Border) */
 .ex-libris-card {
     background: var(--paper-card);
-    border: 2px solid var(--shelf-wood);
+    border: 1px solid var(--shelf-border);
     border-radius: 10px;
     padding: 1.25rem;
-    box-shadow: inset 0 0 0 4px var(--paper-warm), inset 0 0 0 5px var(--shelf-border);
+    box-shadow: 0 1px 3px rgba(30, 25, 21, 0.03);
     position: relative;
 }
 
@@ -888,39 +881,55 @@ h5, h6, .fw-bold {
 }
 
 /* =========================================================
-   ADMIN SIDEBAR LAYOUT (WOOD & PARCHMENT LEDGER)
+   ADMIN SIDEBAR LAYOUT (MINIMALIST WARM LINEN & ESPRESSO)
    ========================================================= */
 .admin-sidebar {
-    width: 265px;
+    width: 260px;
     height: 100vh;
     position: sticky;
     top: 0;
     z-index: 1030;
-    background-color: var(--paper-warm) !important;
-    border-right: 2px solid var(--shelf-border) !important;
+    background-color: #F4EFE9 !important;
+    color: var(--ink-900);
+    border-right: 1px solid var(--shelf-border) !important;
     transition: left 0.25s ease;
 }
 
+.admin-sidebar .sidebar-brand-box {
+    padding: 0.5rem 0.35rem 0.85rem;
+    border-bottom: 1px solid var(--shelf-border);
+}
+
+.admin-sidebar .sidebar-section-label {
+    color: var(--ink-600);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0 0.65rem;
+    margin-bottom: 0.35rem;
+}
+
 .admin-sidebar .nav-link {
-    font-size: 0.9rem;
+    font-size: 0.875rem;
     font-weight: 600;
-    color: var(--ink-700);
-    padding: 0.65rem 0.85rem;
-    min-height: 44px;
+    color: var(--ink-700) !important;
+    padding: 0.58rem 0.8rem;
+    min-height: 42px;
     border-radius: 8px;
+    border: 1px solid transparent;
     transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .admin-sidebar .nav-link:hover {
-    background-color: #E5D9C7;
-    color: var(--brand-600);
+    background-color: #EAE2D7;
+    color: var(--ink-900) !important;
 }
 
 .admin-sidebar .nav-link.active {
     background-color: var(--brand-600);
     color: #FFFFFF !important;
-    font-weight: 700;
-    border-left: 4px solid #3D1108;
+    font-weight: 600;
 }
 
 .admin-sidebar .nav-link.active i {
@@ -928,7 +937,44 @@ h5, h6, .fw-bold {
 }
 
 .admin-sidebar .nav-link i {
-    font-size: 1.1rem;
+    font-size: 1rem;
+    color: var(--ink-600);
+}
+
+.admin-sidebar .sidebar-footer-card {
+    background: var(--paper-card);
+    border: 1px solid var(--shelf-border);
+    border-radius: 8px;
+    padding: 0.6rem 0.7rem;
+}
+
+/* Admin Unified Ledger Strip (Minimalist Clean Divider) */
+.admin-ledger-strip {
+    background: var(--paper-card);
+    border: 1px solid var(--shelf-border);
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(30, 25, 21, 0.03);
+    overflow: hidden;
+}
+
+.admin-ledger-cell {
+    padding: 1.15rem 1.35rem;
+    border-bottom: 1px solid var(--shelf-border);
+}
+
+@media (min-width: 992px) {
+    .admin-ledger-cell {
+        border-bottom: 0;
+        border-right: 1px solid var(--shelf-border);
+    }
+    .admin-ledger-cell:last-child {
+        border-right: 0;
+    }
+}
+
+.admin-topbar {
+    background: var(--paper-card) !important;
+    border-bottom: 1px solid var(--shelf-border) !important;
 }
 
 @media (max-width: 991.98px) {
