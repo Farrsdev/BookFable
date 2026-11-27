@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERD & Database Designer : BookFable SQLite</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --paper-bg: #FBF8F3;
+            --paper-warm: #F4EFE6;
+            --paper-card: #FFFDF9;
+            --shelf-border: #DED4C6;
+            --ink-900: #1E1915;
+            --ink-700: #3D332B;
+            --ink-600: #5C4D42;
+            --brand-600: #8C2D19;
+            --brand-soft: #F9EBE8;
+            --library-green: #1E4D3B;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--paper-bg);
+            color: var(--ink-900);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        header {
+            background: var(--paper-card);
+            border-bottom: 2px solid var(--shelf-border);
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 10;
+        }
+        .title-group h1 {
+            font-size: 1.15rem;
+            margin: 0;
+            font-weight: 800;
+        }
+        .title-group p {
+            margin: 2px 0 0;
+            font-size: 0.8rem;
+            color: var(--ink-600);
+        }
+        .legend {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .badge-pk {
+            background: var(--brand-soft);
+            color: var(--brand-600);
+            border: 1px solid #E5C2B9;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+        }
+        .badge-fk {
+            background: #E8F2EE;
+            color: var(--library-green);
+            border: 1px solid #B9D8CC;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+        }
+        .btn-reset {
+            background: var(--brand-600);
+            color: #fff;
+            border: 0;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.82rem;
+            cursor: pointer;
+        }
+        #canvas {
+            position: relative;
+            flex: 1;
+            overflow: auto;
+            background-image: radial-gradient(#D5C7B4 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        #workspace {
+            position: relative;
+            width: 1480px;
+            height: 860px;
+        }
+        svg#lines {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .table-node {
+            position: absolute;
+            width: 270px;
+            background: var(--paper-card);
+            border: 1.5px solid #C8B9A6;
+            border-radius: 8px;
+            box-shadow: 0 6px 18px rgba(30, 25, 21, 0.08);
+            z-index: 2;
+            user-select: none;
+        }
+        .table-header {
+            background: var(--brand-600);
+            color: #FFFDF9;
+            padding: 9px 12px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            border-radius: 6px 6px 0 0;
+            cursor: grab;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .table-header:active { cursor: grabbing; }
+        .table-rows {
+            padding: 6px 0;
+            margin: 0;
+            list-style: none;
+        }
+        .table-rows li {
+            padding: 5px 12px;
+            font-size: 0.78rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #F0EAE1;
+        }
+        .table-rows li:last-child { border-bottom: 0; }
+        .col-name {
+            font-weight: 600;
+            color: var(--ink-900);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .col-type {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--ink-600);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="title-group">
+            <h1>BookFable SQLite : Interactive Database Designer (ERD)</h1>
+            <p>Geser (drag &amp; drop) kotak tabel di bawah untuk melihat alur relasi Foreign Key seperti di phpMyAdmin Designer.</p>
+        </div>
+        <div class="legend">
+            <span><span class="badge-pk">PK</span> Primary Key</span>
+            <span><span class="badge-fk">FK</span> Foreign Key</span>
+            <button type="button" class="btn-reset" onclick="resetPositions()">Reset Posisi Tabel</button>
+        </div>
+    </header>
+
+    <main id="canvas">
+        <div id="workspace">
+            <svg id="lines">
+                <defs>
+                    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#8C2D19" />
+                    </marker>
+                </defs>
+            </svg>
+        </div>
+    </main>
+
+    <script>
+        const tables = [
+            {
+                id: 'users', x: 560, y: 40,
+                cols: [
+                    ['id', 'INTEGER', 'PK'],
+                    ['nomor_anggota', 'VARCHAR (UK)', ''],
+                    ['name', 'VARCHAR', ''],
+                    ['email', 'VARCHAR (UK)', ''],
+                    ['telepon', 'VARCHAR', ''],
+                    ['nik', 'VARCHAR(16) (UK)', ''],
+                    ['kelas_jabatan', 'VARCHAR', ''],
+                    ['role', 'admin | user', ''],
+                    ['password', 'VARCHAR', '']
+                ]
+            },
+            {
+                id: 'categories', x: 40, y: 50,
+                cols: [
+                    ['id', 'INTEGER', 'PK'],
+                    ['nama', 'VARCHAR (UK)', ''],
+                    ['kode_ddc', 'VARCHAR(20)', ''],
+                    ['deskripsi', 'TEXT', '']
+                ]
+            },
+            {
+                id: 'books', x: 40, y: 270,
+                cols: [
+                    ['id', 'INTEGER', 'PK'],
+                    ['category_id', 'INTEGER', 'FK'],
+                    ['judul', 'VARCHAR', ''],
+                    ['isbn', 'VARCHAR(30)', ''],
+                    ['call_number', 'VARCHAR(40)', ''],
+                    ['penulis', 'VARCHAR', ''],
+                    ['penerbit', 'VARCHAR', ''],
+                    ['tahun_terbit', 'YEAR', ''],
+                    ['harga', 'BIGINT', ''],
+                    ['stok', 'INTEGER', ''],
+                    ['total_koleksi', 'INTEGER', ''],
+                    ['cover', 'VARCHAR', ''],
+                    ['sinopsis', 'TEXT', '']
+                ]
+            },
+            {
+                id: 'carts', x: 560, y: 410,
+                cols: [
+                    ['id', 'INTEGER', 'PK'],
+                    ['user_id', 'INTEGER', 'FK'],
+                    ['book_id', 'INTEGER', 'FK'],
+                    ['jumlah', 'INTEGER', '']
+                ]
+            },
+            {
+                id: 'user_addresses', x: 560, y: 610,
+                cols: [
+                    ['id', 'INTEGER', 'PK'],
+                    ['user_id', 'INTEGER', 'FK'],
+                    ['label', 'VARCHAR(50)', ''],
+                    ['penerima', 'VARCHAR(100)', ''],
+                    ['telepon', 'VARCHAR(30)', ''],
+                    ['alamat_lengkap', 'TEXT', ''],
+                    ['is_utama', 'BOOLEAN', '']
+                ]
+            },
+            {
+                id: 'transactions', x: 1080, y: 40,
+                cols: [
+                    ['id', 'INTEGER', 'PK'],
+                    ['kode_transaksi', 'VARCHAR (UK)', ''],
+                    ['user_id', 'INTEGER', 'FK'],
+                    ['tanggal_transaksi', 'DATE', ''],
+                    ['total_item', 'INTEGER', ''],
+                    ['total_harga', 'BIGINT', ''],
+                    ['metode_pembayaran', 'VARCHAR(30)', ''],
+                    ['status', 'VARCHAR(20)', ''],
+                    ['alamat_pengiriman', 'TEXT', ''],
+                    ['catatan', 'TEXT', '']
+                ]
+            },
+            {
+                id: 'transaction_items', x: 1080, y: 410,
+                cols: [
+                    ['id', 'INTEGER', 'PK'],
+                    ['transaction_id', 'INTEGER', 'FK'],
+                    ['book_id', 'INTEGER', 'FK'],
+                    ['jumlah', 'INTEGER', ''],
+                    ['harga_satuan', 'BIGINT', ''],
+                    ['subtotal', 'BIGINT', '']
+                ]
+            },
+            {
+                id: 'messages', x: 1080, y: 630,
+                cols: [
+                    ['id', 'INTEGER', 'PK'],
+                    ['sender_id', 'INTEGER', 'FK'],
+                    ['receiver_id', 'INTEGER', 'FK'],
+                    ['transaction_id', 'INTEGER', 'FK'],
+                    ['message', 'TEXT', ''],
+                    ['is_read', 'BOOLEAN', '']
+                ]
+            }
+        ];
+
+        const relations = [
+            { from: 'books', to: 'categories', label: 'category_id' },
+            { from: 'carts', to: 'users', label: 'user_id' },
+            { from: 'carts', to: 'books', label: 'book_id' },
+            { from: 'user_addresses', to: 'users', label: 'user_id' },
+            { from: 'transactions', to: 'users', label: 'user_id' },
+            { from: 'transaction_items', to: 'transactions', label: 'transaction_id' },
+            { from: 'transaction_items', to: 'books', label: 'book_id' },
+            { from: 'messages', to: 'users', label: 'sender_id / receiver_id' },
+            { from: 'messages', to: 'transactions', label: 'transaction_id' }
+        ];
+
+        const workspace = document.getElementById('workspace');
+        const svg = document.getElementById('lines');
+        const nodeEls = {};
+
+        function buildNodes() {
+            tables.forEach(t => {
+                const el = document.createElement('div');
+                el.className = 'table-node';
+                el.id = 'tbl-' + t.id;
+                el.style.left = t.x + 'px';
+                el.style.top = t.y + 'px';
+
+                const rowsHtml = t.cols.map(([name, type, key]) => {
+                    const badge = key === 'PK'
+                        ? '<span class="badge-pk">PK</span>'
+                        : (key === 'FK' ? '<span class="badge-fk">FK</span>' : '');
+                    return `<li><span class="col-name">${badge}${name}</span><span class="col-type">${type}</span></li>`;
+                }).join('');
+
+                el.innerHTML = `
+                    <div class="table-header">
+                        <span>${t.id}</span>
+                        <span style="font-size:0.7rem;opacity:0.8;">${t.cols.length} cols</span>
+                    </div>
+                    <ul class="table-rows">${rowsHtml}</ul>
+                `;
+
+                makeDraggable(el);
+                workspace.appendChild(el);
+                nodeEls[t.id] = el;
+            });
+            drawLines();
+        }
+
+        function drawLines() {
+            svg.querySelectorAll('path, circle').forEach(n => n.remove());
+            relations.forEach(rel => {
+                const a = nodeEls[rel.from];
+                const b = nodeEls[rel.to];
+                if (!a || !b) return;
+
+                const ax = a.offsetLeft, ay = a.offsetTop, aw = a.offsetWidth, ah = a.offsetHeight;
+                const bx = b.offsetLeft, by = b.offsetTop, bw = b.offsetWidth, bh = b.offsetHeight;
+
+                const aCenter = ax + aw / 2;
+                const bCenter = bx + bw / 2;
+
+                let x1, y1, x2, y2, c1x, c2x;
+                if (Math.abs(aCenter - bCenter) > 120) {
+                    if (aCenter < bCenter) {
+                        x1 = ax + aw; x2 = bx;
+                        c1x = x1 + 70; c2x = x2 - 70;
+                    } else {
+                        x1 = ax; x2 = bx + bw;
+                        c1x = x1 - 70; c2x = x2 + 70;
+                    }
+                    y1 = ay + ah / 2;
+                    y2 = by + bh / 2;
+                } else {
+                    x1 = ax + aw / 2;
+                    x2 = bx + bw / 2;
+                    c1x = x1; c2x = x2;
+                    if (ay < by) {
+                        y1 = ay + ah; y2 = by;
+                    } else {
+                        y1 = ay; y2 = by + bh;
+                    }
+                }
+
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('d', `M ${x1} ${y1} C ${c1x} ${y1}, ${c2x} ${y2}, ${x2} ${y2}`);
+                path.setAttribute('stroke', '#8C2D19');
+                path.setAttribute('stroke-width', '2');
+                path.setAttribute('fill', 'none');
+                path.setAttribute('marker-end', 'url(#arrow)');
+                svg.appendChild(path);
+
+                const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                dot.setAttribute('cx', x1);
+                dot.setAttribute('cy', y1);
+                dot.setAttribute('r', '4');
+                dot.setAttribute('fill', '#1E4D3B');
+                svg.appendChild(dot);
+            });
+        }
+
+        function makeDraggable(el) {
+            const header = el.querySelector('.table-header');
+            let startX = 0, startY = 0, origX = 0, origY = 0;
+
+            header.addEventListener('mousedown', e => {
+                e.preventDefault();
+                startX = e.clientX;
+                startY = e.clientY;
+                origX = el.offsetLeft;
+                origY = el.offsetTop;
+
+                const onMove = ev => {
+                    el.style.left = Math.max(10, origX + (ev.clientX - startX)) + 'px';
+                    el.style.top = Math.max(10, origY + (ev.clientY - startY)) + 'px';
+                    drawLines();
+                };
+                const onUp = () => {
+                    window.removeEventListener('mousemove', onMove);
+                    window.removeEventListener('mouseup', onUp);
+                };
+                window.addEventListener('mousemove', onMove);
+                window.addEventListener('mouseup', onUp);
+            });
+        }
+
+        function resetPositions() {
+            tables.forEach(t => {
+                const el = nodeEls[t.id];
+                if (el) {
+                    el.style.left = t.x + 'px';
+                    el.style.top = t.y + 'px';
+                }
+            });
+            drawLines();
+        }
+
+        buildNodes();
+    </script>
+</body>
+</html>

@@ -3,42 +3,42 @@
 @section('title', 'Katalog Buku : BookFable')
 
 @section('content')
-    {{-- Header Katalog Bookstore --}}
-    <div class="opac-header-surface p-4 p-lg-5 mb-4">
-        <div class="row align-items-center justify-content-between g-3 mb-4">
+    {{-- Storefront Wooden Signboard Header --}}
+    <div class="bookshop-signboard p-4 mb-4">
+        <div class="row align-items-center justify-content-between g-3 mb-3 pb-3 border-bottom" style="border-bottom-style: dashed !important;">
             <div class="col-lg-7">
-                <h1 class="fw-bold text-slate-900 mb-2" style="font-size: clamp(1.65rem, 2.8vw, 2.35rem);">
-                    Rak Katalog &amp; <span class="text-gradient-brand">Koleksi Pustaka</span>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="drawer-brass-plate">ARSIP PUSTAKA &amp; TOKO BUKU</span>
+                    <span class="small text-slate-600 font-monospace">
+                        &bull; <strong id="book-result-total" class="text-slate-900">{{ $books->total() }}</strong> Judul di Rak
+                    </span>
+                </div>
+                <h1 class="fw-extrabold text-slate-900 mb-1" style="font-size: clamp(1.5rem, 2.5vw, 2.1rem);">
+                    Lorong Rak &amp; <span class="text-gradient-brand">Katalog Bacaan</span>
                 </h1>
-                <p class="text-slate-600 mb-0" style="font-size: 0.95rem;">
-                    Telusuri edisi cetak berdasarkan judul, penulis, kategori rak DDC, atau nomor ISBN.
+                <p class="text-slate-600 mb-0" style="font-size: 0.92rem;">
+                    Pilih plang lorong kategori di bawah atau ketik judul, pengarang, dan nomor ISBN untuk mencari buku di rak.
                 </p>
             </div>
 
-            {{-- Panel Kanan Sesuai Role --}}
             <div class="col-lg-5 d-flex flex-wrap justify-content-lg-end align-items-center gap-2">
-                <div class="stat-glass-pill">
-                    <i class="bi bi-journals text-primary"></i>
-                    <span>Total: <strong id="book-result-total" class="text-slate-900">{{ $books->total() }}</strong> Judul</span>
-                </div>
-
                 @auth
                     @if(auth()->user()->role === 'admin')
                         <button type="button" class="btn btn-soft-primary"
                             data-bs-toggle="modal" data-bs-target="#categoryModal">
-                            <i class="bi bi-tags-fill" aria-hidden="true"></i> + Kelola Kategori
+                            <i class="bi bi-tags-fill" aria-hidden="true"></i> + Laci Kategori
                         </button>
                         <a href="{{ route('books.create') }}" class="btn btn-primary">
-                            <i class="bi bi-plus-lg" aria-hidden="true"></i> Tambah Buku
+                            <i class="bi bi-plus-lg" aria-hidden="true"></i> Tambah Buku ke Rak
                         </a>
                     @else
                         @php
                             $cartCount = (int) auth()->user()->carts()->sum('jumlah');
                         @endphp
                         <a href="{{ route('cart.index') }}" class="btn btn-primary">
-                            <i class="bi bi-basket2-fill" aria-hidden="true"></i> Keranjang Saya (<span data-cart-count-text>{{ $cartCount }}</span>)
+                            <i class="bi bi-basket2-fill" aria-hidden="true"></i> Keranjang (<span data-cart-count-text>{{ $cartCount }}</span>)
                         </a>
-                        <a href="{{ route('transactions.index') }}" class="btn btn-soft-primary">
+                        <a href="{{ route('transactions.index') }}" class="btn btn-soft-secondary">
                             <i class="bi bi-receipt" aria-hidden="true"></i> Pesanan Saya
                         </a>
                     @endif
@@ -50,9 +50,8 @@
             </div>
         </div>
 
-        {{-- Search Bar --}}
+        {{-- Search & Sort Desk Integrated in Signboard --}}
         <form id="book-search-form" method="GET" action="{{ route('books.index') }}">
-            
             @if(request()->filled('category_id'))
                 <input type="hidden" name="category_id" value="{{ request('category_id') }}">
             @endif
@@ -60,86 +59,92 @@
                 <input type="hidden" name="availability" value="{{ request('availability') }}">
             @endif
 
-            <div class="opac-search-bar mb-3">
-                <div class="row g-2 align-items-center">
-                    <div class="col-md-9 col-lg-10">
-                        <div class="d-flex align-items-center ps-2">
-                            <i class="bi bi-search text-primary fs-5 me-2"></i>
-                            <input id="book-search-input" type="text" name="search" class="form-control ps-1"
-                                placeholder="Ketik judul buku"
-                                value="{{ request('search') }}" autocomplete="off" aria-label="Cari buku">
-                        </div>
+            <div class="row g-2 align-items-center">
+                <div class="col-md-6 col-xl-7">
+                    <div class="opac-search-bar d-flex align-items-center ps-3">
+                        <i class="bi bi-search text-primary me-2" aria-hidden="true"></i>
+                        <input id="book-search-input" type="text" name="search" class="form-control ps-1"
+                            placeholder="Cari judul buku, penulis, atau ISBN..."
+                            value="{{ request('search') }}" autocomplete="off" aria-label="Cari buku">
                     </div>
-                    <div class="col-md-3 col-lg-2 d-flex gap-1">
-                        <button type="submit" class="btn btn-primary w-100 py-2">
-                            Cari Buku
-                        </button>
-                        @if(request()->hasAny(['search', 'category_id', 'availability']))
-                            <a href="{{ route('books.index') }}" class="btn btn-soft-danger px-3" title="Reset Semua Filter">
-                                <i class="bi bi-arrow-counterclockwise"></i>
-                            </a>
-                        @endif
-                    </div>
+                </div>
+
+                <div class="col-sm-6 col-md-3 col-xl-3">
+                    <select name="sort" class="form-select" aria-label="Urutkan katalog buku" onchange="this.form.submit()">
+                        <option value="terbaru" {{ request('sort') === 'terbaru' ? 'selected' : '' }}>Urut: Terbaru di Rak</option>
+                        <option value="termurah" {{ request('sort') === 'termurah' ? 'selected' : '' }}>Urut: Harga Termurah</option>
+                        <option value="termahal" {{ request('sort') === 'termahal' ? 'selected' : '' }}>Urut: Harga Termahal</option>
+                        <option value="az" {{ request('sort') === 'az' ? 'selected' : '' }}>Urut: Judul A-Z</option>
+                    </select>
+                </div>
+
+                <div class="col-sm-6 col-md-3 col-xl-2 d-flex gap-1">
+                    <button type="submit" class="btn btn-primary w-100">
+                        Cari Buku
+                    </button>
+                    @if(request()->hasAny(['search', 'category_id', 'availability']))
+                        <a href="{{ route('books.index') }}" class="btn btn-soft-danger px-3" title="Reset Semua Filter" aria-label="Reset semua filter">
+                            <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                        </a>
+                    @endif
                 </div>
             </div>
         </form>
         <p id="book-search-status" class="visually-hidden" aria-live="polite"></p>
-        <div id="book-search-error" class="alert alert-danger d-none" role="alert"></div>
+        <div id="book-search-error" class="alert alert-danger d-none mt-2 mb-0" role="alert"></div>
+    </div>
 
-        {{-- Interactive Filter Chips --}}
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-1">
+    {{-- Full-Width Horizontal Wooden Shelf Tab Bar (Categories & Availability) --}}
+    <div class="catalog-drawer mb-4 p-3" aria-label="Plang Lorong Kategori">
+        <div class="d-flex flex-column flex-xl-row align-items-xl-center justify-content-between gap-3">
             <div class="d-flex flex-wrap align-items-center gap-2">
-                <span class="small fw-bold text-slate-600 me-1">
-                    <i class="bi bi-funnel me-1"></i>Kategori:
+                <span class="drawer-brass-plate me-1">
+                    <i class="bi bi-signpost-split-fill me-1" aria-hidden="true"></i> LORONG RAK
                 </span>
+
                 <a href="{{ route('books.index', array_filter(['search' => request('search'), 'availability' => request('availability')])) }}"
-                    class="filter-chip {{ !request()->filled('category_id') ? 'active' : '' }}">
-                    Semua
+                    class="filter-chip aisle-link {{ !request()->filled('category_id') ? 'active' : '' }}">
+                    <span>Semua Rak</span>
+                    <span class="aisle-count ms-1">{{ $categories->sum('books_count') }}</span>
                 </a>
+
                 @foreach($categories as $cat)
                     <a href="{{ route('books.index', array_filter(['search' => request('search'), 'category_id' => $cat->id, 'availability' => request('availability')])) }}"
-                        class="filter-chip {{ (string) request('category_id') === (string) $cat->id ? 'active' : '' }}">
+                        class="filter-chip aisle-link {{ (string) request('category_id') === (string) $cat->id ? 'active' : '' }}">
                         <span>{{ $cat->nama }}</span>
-                        <span class="opacity-75">({{ $cat->books_count }})</span>
+                        <span class="aisle-count ms-1">{{ $cat->books_count }}</span>
                     </a>
                 @endforeach
 
                 @auth
                     @if(auth()->user()->role === 'admin')
-                        <button type="button" class="filter-chip text-primary border-primary border-opacity-50"
-                            style="border-style: dashed !important; background: rgba(239, 246, 255, 0.85);"
+                        <button type="button" class="btn btn-soft-primary btn-sm"
                             data-bs-toggle="modal" data-bs-target="#categoryModal">
-                            <i class="bi bi-plus-circle-fill"></i> Tambah / Edit Kategori
+                            <i class="bi bi-plus-circle-fill" aria-hidden="true"></i> Kelola Rak
                         </button>
                     @endif
                 @endauth
             </div>
 
-            <div class="d-flex flex-wrap align-items-center gap-1">
+            <div class="d-flex flex-wrap align-items-center gap-2 pt-2 pt-xl-0 border-top border-xl-0">
+                <span class="small fw-bold text-slate-600 me-1">Stok:</span>
                 <a href="{{ route('books.index', array_filter(['search' => request('search'), 'category_id' => request('category_id')])) }}"
-                    class="filter-chip {{ !request()->filled('availability') ? 'active' : '' }}">
-                    Semua Stok
+                    class="filter-chip aisle-link {{ !request()->filled('availability') ? 'active' : '' }}">
+                    <span>Semua</span>
                 </a>
                 <a href="{{ route('books.index', array_filter(['search' => request('search'), 'category_id' => request('category_id'), 'availability' => 'available'])) }}"
-                    class="filter-chip {{ request('availability') === 'available' ? 'active' : '' }}">
-                    <span class="status-dot bg-success"></span> Stok Tersedia
+                    class="filter-chip aisle-link {{ request('availability') === 'available' ? 'active' : '' }}">
+                    <span><span class="status-dot bg-success me-1"></span> Tersedia</span>
                 </a>
                 <a href="{{ route('books.index', array_filter(['search' => request('search'), 'category_id' => request('category_id'), 'availability' => 'out_of_stock'])) }}"
-                    class="filter-chip {{ request('availability') === 'out_of_stock' ? 'active' : '' }}">
-                    <span class="status-dot bg-danger"></span> Stok Habis
+                    class="filter-chip aisle-link {{ request('availability') === 'out_of_stock' ? 'active' : '' }}">
+                    <span><span class="status-dot bg-danger me-1"></span> Habis</span>
                 </a>
             </div>
-
-            <select name="sort" form="book-search-form" class="form-select" style="max-width: 190px;" aria-label="Urutkan katalog buku" onchange="this.form.submit()">
-                <option value="terbaru" {{ request('sort') === 'terbaru' ? 'selected' : '' }}>Terbaru di Rak</option>
-                <option value="termurah" {{ request('sort') === 'termurah' ? 'selected' : '' }}>Harga Termurah</option>
-                <option value="termahal" {{ request('sort') === 'termahal' ? 'selected' : '' }}>Harga Termahal</option>
-                <option value="az" {{ request('sort') === 'az' ? 'selected' : '' }}>Judul A-Z</option>
-            </select>
         </div>
     </div>
 
-    {{-- Grid Kartu Buku --}}
+    {{-- Full-Width Wooden Bookshelf Display (4 Books per Row) --}}
     <div id="book-search-results" aria-busy="false" aria-live="polite">
         @include('books.partials.results', ['books' => $books])
     </div>
@@ -169,7 +174,7 @@
                 } else {
                     url.searchParams.delete('search');
                 }
-                url.searchParams.delete('page') ;
+                url.searchParams.delete('page');
                 chip.href = url.toString();
             });
         };

@@ -114,25 +114,27 @@
         ])
     @endforeach
 @else
-    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-xl-4 g-4">
-        @forelse($books as $book)
-            @include('books.partials.book-card', ['book' => $book])
-        @empty
-            <div class="col-12">
-                <div class="card border-0 p-5 text-center">
-                    <div class="mx-auto mb-3 d-inline-flex align-items-center justify-content-center rounded-circle bg-light" style="width: 64px; height: 64px;">
-                        <i class="bi bi-search fs-3 text-slate-600"></i>
-                    </div>
-                    <h5 class="fw-bold text-slate-900">Buku Tidak Ditemukan</h5>
-                    <p class="text-slate-600 small mb-3">Tidak ada buku yang cocok dengan kata kunci atau filter yang Anda pilih.</p>
-                    <div>
-                        <a href="{{ route('books.index') }}" class="btn btn-soft-primary btn-sm px-3">
-                            <i class="bi bi-arrow-counterclockwise"></i> Reset Filter Pencarian
-                        </a>
+    <div class="bookshelf-case">
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-xl-4 g-4">
+            @forelse($books as $book)
+                @include('books.partials.book-card', ['book' => $book])
+            @empty
+                <div class="col-12">
+                    <div class="card border-0 p-5 text-center">
+                        <div class="mx-auto mb-3 d-inline-flex align-items-center justify-content-center rounded-circle bg-light" style="width: 64px; height: 64px;">
+                            <i class="bi bi-journal-x fs-3 text-slate-600" aria-hidden="true"></i>
+                        </div>
+                        <h5 class="fw-bold text-slate-900">Rak Buku Kosong untuk Pencarian Ini</h5>
+                        <p class="text-slate-600 small mb-3">Tidak ada judul buku yang cocok dengan kata kunci atau laci kategori yang Anda pilih.</p>
+                        <div>
+                            <a href="{{ route('books.index') }}" class="btn btn-soft-primary btn-sm px-3">
+                                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Lihat Semua Rak Buku
+                            </a>
+                        </div>
                     </div>
                 </div>
-            </div>
-        @endforelse
+            @endforelse
+        </div>
     </div>
 @endif
 
