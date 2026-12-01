@@ -1,58 +1,169 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# BookFable : Website Toko Buku & Pustaka Multi-Role
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**BookFable** adalah aplikasi web toko buku berbasis **Laravel** dan **SQLite** dengan pemisahan peran **Tamu (Guest)**, **Pelanggan (User)**, dan **Pengelola Toko (Admin)**. Aplikasi ini dirancang dengan nuansa hangat toko buku independen (kertas krem, rak kayu, dan tata letak arsip minimalis) serta dilengkapi fitur katalog pencarian real-time, keranjang belanja, manajemen alamat, checkout transaksi, cetak struk, kartu anggota digital, live chat, dan laporan penjualan bulanan.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Teknologi yang Digunakan
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Backend:** PHP & Laravel 12
+- **Database:** SQLite (`database/database.sqlite`)
+- **Frontend:** Blade Template, Bootstrap 5.3, Bootstrap Icons, Custom Bookshop CSS (`public/css/simperpus.css`)
+- **Testing:** PHPUnit / Pest (33 Feature Tests, 226 Assertions)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Instalasi & Menjalankan Proyek
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+1. **Install dependensi PHP**
+   ```bash
+   composer install
+   ```
+2. **Konfigurasi lingkungan & key aplikasi**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+   Pastikan pada file `.env` koneksi database mengarah ke SQLite:
+   ```env
+   DB_CONNECTION=sqlite
+   ```
+3. **Jalankan migrasi, seeder, dan storage link**
+   ```bash
+   php artisan migrate:fresh --seed
+   php artisan storage:link
+   ```
+4. **Jalankan server lokal**
+   ```bash
+   php artisan serve
+   ```
+   Buka di browser: `http://127.0.0.1:8000`
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Akun Default (Seeder)
+| Peran | Email | Password |
+|---|---|---|
+| **Admin Toko** | `admin@gmail.com` | `Admin12345` |
+| **Pelanggan (User)** | `siswa@gmail.com` | `Siswa12345` |
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+---
 
-## Agentic Development
+## Struktur Database (SQLite)
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Aplikasi menggunakan 8 tabel bisnis utama:
+- `users`: Data akun Admin dan Pelanggan (termasuk `nomor_anggota`, `telepon`, `nik`, `role`).
+- `categories`: Kategori rak buku beserta kode klasifikasi DDC (`nama`, `kode_ddc`, `deskripsi`).
+- `books`: Katalog buku (`judul`, `isbn`, `penulis`, `penerbit`, `tahun_terbit`, `harga`, `stok`, `cover`, `sinopsis`).
+- `carts`: Keranjang belanja aktif per pelanggan.
+- `user_addresses`: Daftar alamat pengiriman tersimpan milik pelanggan.
+- `transactions`: Data nota pembelian (`kode_transaksi`, `total_item`, `total_harga`, `metode_pembayaran`, `status`, `alamat_pengiriman`).
+- `transaction_items`: Rincian buku pada setiap transaksi.
+- `messages`: Riwayat pesan live chat antara Pelanggan dan Admin (terhubung opsional ke transaksi).
+
+---
+
+## Fitur & Tangkapan Layar (Screenshots)
+
+### 1. Halaman Publik & Autentikasi
+
+#### Katalog Buku (Landing Page)
+Pengunjung dapat menelusuri katalog buku, mencari buku berdasarkan judul, penulis, penerbit, atau ISBN secara instan (Live Search AJAX), menyaring berdasarkan lorong kategori DDC dan ketersediaan stok, serta mengurutkan harga atau abjad.
+
+![Landing Page Katalog Buku](screenshoot/landingpage.png)
+
+#### Tentang Toko (About Us)
+Menampilkan profil toko buku BookFable, visi dan prinsip layanan, panduan 4 tahap pemesanan buku, serta akses kontak ke pustakawan/admin toko.
+
+![Halaman About Us](screenshoot/about.png)
+
+#### Masuk Akun (Login)
+Halaman autentikasi pengguna dengan tampilan dua panel bergaya buku terbuka (*Ex-Libris*). Sistem otomatis mengarahkan pengguna ke dashboard sesuai perannya (Admin atau Pelanggan).
+
+![Halaman Login](screenshoot/login.png)
+
+#### Daftar Akun Pelanggan (Register)
+Pendaftaran akun pelanggan baru dengan validasi nama lengkap, nomor telepon (10–13 digit), NIK (16 digit unik), email unik, dan password kombinasi huruf, angka, serta simbol. Nomor anggota (`MBR-YYYY-XXXX`) dibuat otomatis.
+
+![Halaman Register](screenshoot/register.png)
+
+---
+
+### 2. Fitur Pelanggan (User)
+
+#### Dashboard Pelanggan
+Menampilkan ringkasan isi keranjang saat ini, total riwayat pesanan, total belanja selesai, filter periode bulan/tahun, pratinjau kartu anggota *Ex-Libris*, dan catatan pesanan terbaru.
+
+![Dashboard Pelanggan](screenshoot/user/dashboard.png)
+
+#### Katalog Buku Pelanggan
+Pelanggan yang sudah login mendapatkan akses penuh ke seluruh halaman katalog (pagination), dapat melihat modal sinopsis detail buku, serta menambahkan buku langsung ke keranjang belanja dengan pengaturan jumlah.
+
+![Katalog Buku Pelanggan](screenshoot/user/katalog.png)
+
+#### Keranjang Belanja & Checkout
+Pelanggan dapat mencentang buku yang ingin dibeli, mengubah jumlah pembelian secara real-time, mengelola buku alamat pengiriman (tambah/edit/hapus alamat), memilih metode pembayaran (`QRIS`, `Transfer Bank`, `E-Wallet`, atau `Tunai / COD`), dan melakukan checkout. Stok buku otomatis terpotong saat checkout.
+
+![Keranjang Belanja](screenshoot/user/keranjang.png)
+
+#### Transaksi Saya & Riwayat Pembelian
+Menampilkan pesanan aktif yang sedang menunggu konfirmasi admin (dengan opsi batalkan pesanan yang otomatis mengembalikan stok, chat admin terkait pesanan, dan cetak struk) serta arsip riwayat transaksi selesai/dibatalkan.
+
+![Transaksi Pelanggan](screenshoot/user/transaksi.png)
+
+#### Kartu Member Digital
+Kartu identitas resmi pelanggan BookFable lengkap dengan nomor induk anggota, status keanggotaan, dan tombol cetak kartu.
+
+![Kartu Member Digital](screenshoot/user/kartumember.png)
+
+#### Edit Profil Pelanggan
+Pelanggan dapat memperbarui nama lengkap, nomor telepon, NIK, serta mengganti kata sandi akun secara mandiri.
+
+![Edit Profil Pelanggan](screenshoot/user/profil.png)
+
+---
+
+### 3. Fitur Pengelola Toko (Admin)
+
+#### Dashboard Admin (Ringkasan Toko)
+Menampilkan pita pembukuan terpadu (omzet penjualan, status transaksi, koleksi katalog, dan aktivitas pelanggan) dengan filter bulan/tahun, log nota pesanan terbaru, serta peringatan inventaris buku dengan stok menipis (`<= 5` buku).
+
+![Dashboard Admin](screenshoot/admin/home.png)
+
+#### Manajemen Katalog Buku & Kategori
+Admin dapat menambah buku baru (dengan validasi ISBN-13 dan upload sampul), mengedit data/stok buku, menghapus buku (terproteksi: hanya dapat dihapus jika stok `0` dan tidak berada di keranjang pelanggan), serta mengelola CRUD kategori buku lewat modal kategori.
+
+![Katalog Buku Admin](screenshoot/admin/katalog.png)
+
+#### Manajemen Transaksi & Kasir
+Admin dapat memverifikasi pesanan masuk dari berbagai pelanggan (`Selesaikan` atau `Batal` dengan pengembalian stok otomatis), mencatat penjualan kasir langsung, mencetak struk resmi, dan menelusuri arsip penjualan berdasarkan periode atau status.
+
+![Transaksi Admin](screenshoot/admin/transaksi.png)
+
+#### Live Chat Pelanggan
+Pusat pesan real-time bagi admin untuk membalas pertanyaan pelanggan terkait ketersediaan buku, rekomendasi bacaan, maupun tindak lanjut pesanan tertentu.
+
+![Live Chat Admin](screenshoot/admin/chat.png)
+
+#### Laporan Penjualan & Audit Stok Bulanan
+Menampilkan ringkasan performa bulanan, jurnal transaksi bulanan, dan tabel audit inventaris stok per judul buku. Dilengkapi fitur **Cetak PDF** dan **Export CSV / Excel**.
+
+![Laporan Penjualan Admin](screenshoot/admin/laporan.png)
+
+#### Data Pelanggan Terdaftar
+Menampilkan daftar seluruh akun terdaftar beserta nomor anggota, kontak, peran, jumlah transaksi, total belanja, serta akses ke kartu member masing-masing pelanggan.
+
+![Data Pelanggan Admin](screenshoot/admin/datapelanggan.png)
+
+#### Pengaturan Profil Admin
+Halaman pengelolaan profil akun administrator (ubah nama, telepon, NIK, dan kata sandi).
+
+![Profil Admin](screenshoot/admin/profil.png)
+
+---
+
+## Pengujian (Testing)
+
+Untuk menjalankan seluruh pengujian otomatis (Feature Tests):
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+php artisan test
 ```
-
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
